@@ -28,6 +28,7 @@
   .wrap{max-width:820px;margin:0 auto;padding:18px 16px 60px}
   header h1{color:var(--ink);margin:.2em 0;font-size:1.6rem}
   header p.sub{margin:.2em 0 1em;color:#555;font-weight:bold}
+  header p.advlink{margin:.2em 0 1em;font-size:.85rem;font-weight:normal}
   .panel{background:#fff;border:1px solid var(--line);border-radius:10px;
          padding:16px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
   label{font-weight:bold;color:var(--ink2);display:block;margin:.6em 0 .2em}
@@ -95,6 +96,7 @@
 <header>
   <h1>Gavin &amp; Eamon — System Quiz</h1>
   <p class="sub">Revision 3 &nbsp;•&nbsp; 5-card majors &nbsp;•&nbsp; natural 2-level responses (NO 2/1) &nbsp;•&nbsp; 15–17 NT &nbsp;•&nbsp; Multi 2♦ &nbsp;•&nbsp; Tartan 2♥/2♠</p>
+  <p class="advlink"><a href="#" id="advOpts">Advanced options — change topic, seat or quiz length</a></p>
 </header>
 
 <!-- ======================= START SCREEN ======================= -->
@@ -2194,7 +2196,7 @@ updateCount();
 // ---- quiz state ----
 let deck=[], pos=0, right=0, wrong=[], pool=[], maxLen=0;
 
-$("go").onclick = () => {
+function startQuiz(){
   pool = available().slice();
   deck = shuffle(pool.slice());
   const lim = parseInt($("len").value,10);
@@ -2205,12 +2207,25 @@ $("go").onclick = () => {
   $("done").classList.add("hide");
   $("quiz").classList.remove("hide");
   show();
-};
+}
+$("go").onclick = startQuiz;
 $("again").onclick = () => {
   $("done").classList.add("hide");
   $("start").classList.remove("hide");
 };
 $("quit").onclick = finish;
+// "Advanced options" link: show the settings screen (topic/seat/length)
+// without scoring the run in progress as finished.
+$("advOpts").onclick = (e) => {
+  e.preventDefault();
+  $("quiz").classList.add("hide");
+  $("done").classList.add("hide");
+  $("start").classList.remove("hide");
+};
+// Skip the settings screen by default and go straight into a quiz using
+// the defaults (all topics, any seat, 10 questions, +2 on a miss). The
+// settings screen is still reachable via the "Advanced options" link above.
+startQuiz();
 $("next").onclick = () => { pos++; (pos<deck.length) ? show() : finish(); };
 
 function show(){
