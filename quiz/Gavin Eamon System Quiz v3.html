@@ -3258,7 +3258,7 @@ const QUESTIONS = [
 },
 {
   id:"Q446", cat:"Pre-empting style", role:"opener", hard:true,
-  vul:"PAIRS  •  Neither side vulnerable  —  we are NOT vulnerable, they are NOT vulnerable",
+  vul:"PAIRS  •  We ARE vulnerable, they are NOT",
   hand:{s:"J98763", h:"Q83", d:"K72", c:"8"},
   auction:[["You","?"]],
   q:"First seat, vulnerable. 6 HCP with a bare six-card spade suit (just the jack on top). What do you open?",
@@ -3765,13 +3765,13 @@ const QUESTIONS = [
 {
   id:"Q492", cat:"Major-suit raises", role:"responder",
   vul:"PAIRS  •  They are vulnerable, we are not  —  we are NOT vulnerable, they ARE vulnerable",
-  hand:{s:"84", h:"AJ84", d:"KQ7", c:"K952"},
+  hand:{s:"763", h:"J986", d:"K85", c:"J54"},
   auction:[["Partner","1♥"],["RHO","Double"],["You","?"]],
-  q:"13 HCP with four-card heart support after RHO's direct double of partner's 1♥. What is your call?",
-  opts:["3♣ — Bergen","2NT — Jacoby, still on over their double","2♥","Redouble"],
-  ans:1,
-  why:"<strong>Jacoby 2NT is ON over a double</strong> (it switches off only over a suit overcall), so 2NT here shows the same <strong>4+ support, game-forcing raise</strong> as if they had passed. Redouble would show extra values with no clear plan for the fit; 3♣/2♥ both drastically undersell a game-forcing hand.",
-  ref:"5.4"
+  q:"5 HCP with four-card heart support after RHO's direct double of partner's 1♥. What is your call, and what does it show?",
+  opts:["2♥ — a weaker, shapelier raise than our usual raise, non-forcing","2NT — Jacoby, game-forcing","Redouble","3♥ — Bergen, a limit raise"],
+  ans:0,
+  why:"<strong>A direct raise after their double is weaker and shapelier than our normal raise, and non-forcing (NF)</strong> — the double gives us room to compete cheaply to the fit with hands too weak to raise without it, since partner can always bid on with extras. Redouble instead shows 10+ points with no fit for partner; 3♥/2NT both promise far more than this hand's 5 HCP. (Note: with a genuine 10+ point raise after a double, our notes are not fully settled on whether 2NT keeps its Jacoby, game-forcing meaning or becomes the more limited 10+ raise forcing only to 3 of our suit — worth confirming with Eamon.)",
+  ref:"9.4"
 },
 {
   id:"Q493", cat:"Major-suit raises", role:"responder",
@@ -3779,9 +3779,9 @@ const QUESTIONS = [
   hand:{s:"K953", h:"4", d:"AQJ4", c:"K732"},
   auction:[["Partner","1♠"],["RHO","2♥"],["You","?"]],
   q:"13 HCP with four-card spade support and a singleton heart, after RHO's 2♥ overcall. What is your call?",
-  opts:["2NT — Jacoby","3♠","3♥ — unassuming cue bid, game-forcing raise","4♠"],
+  opts:["2NT — Jacoby","3♠","3♥ — unassuming cue bid, forcing one round","4♠"],
   ans:2,
-  why:"<strong>Jacoby 2NT switches OFF once they overcall</strong>, so the game-forcing raise has to travel through the <strong>cue bid of their suit (3♥), 10+ points with 3+ support, (F1)</strong> — our Bergen raises stay on too, but <strong>3♠ here would only be invitational with exactly three trumps</strong>, far short of our 13 HCP and real fourth trump. 4♠ gets there but throws away a genuine slam-try hand.",
+  why:"<strong>Jacoby 2NT switches OFF once they overcall</strong>, so the strong raise has to travel through the <strong>cue bid of their suit (3♥), 10+ points with 3+ support, forcing one round only (F1)</strong> — not an outright game force, but enough to keep the auction alive while we explore. Our Bergen raises stay on too, but <strong>3♠ here would only be invitational with exactly three trumps</strong>, far short of our 13 HCP and real fourth trump. 4♠ gets there but throws away a genuine slam-try hand.",
   ref:"5.4"
 },
 {
@@ -4868,10 +4868,10 @@ const QUESTIONS = [
   hand:{s:"AK", h:"QJ75", d:"9432", c:"863"},
   auction:[["RHO","1♥"],["You","Pass"],["LHO","4♥"],["Partner","Pass"]],
   q:"You are on lead against 4♥ holding ♠AK doubleton. Which card do you lead first?",
-  opts:["♠K — then the ace, showing specifically a doubleton","♠A — then the king","♠K and stop there","♠A and stop there"],
-  ans:0,
-  why:"<strong>AK doubleton is led king-then-ace</strong>, both vs suit and vs NT. The order itself is the message: it tells partner you started with exactly a doubleton (rather than a longer suit led top-down), and that the ace to follow is asking for suit preference for the ruff to come — not for attitude.",
-  ref:"12.1 / 12.2"
+  opts:["♠K — then the ace","♠A — then the king, showing specifically a doubleton","♠K and stop there","♠A and stop there"],
+  ans:1,
+  why:"<strong>AK doubleton is led ace-then-king</strong>, both vs suit and vs NT — this is our resolved agreement (12.1 overrides the generic lead table in 12.2). The order itself is the message: it tells partner you started with exactly a doubleton (rather than a longer suit led top-down), and that the king to follow is asking for suit preference for the ruff to come — not for attitude.",
+  ref:"12.1"
 },
 {
   id:"Q669", cat:"Leads, signals and discards", role:"defender",
@@ -5013,7 +5013,7 @@ const QUESTIONS = [
   q:"You decide to lead a diamond from ♦73 — a plain doubleton, no honour. Which card?",
   opts:["The 7 — top of the doubleton","The 3","Either card, it makes no difference","The 3 — bottom, keeping the 7 in reserve"],
   ans:0,
-  why:"<strong>Top of a doubleton</strong> is the standing rule whenever we lead a two-card suit with no honour — lead the 7 here, then follow with the 3 on the next round, so partner can count the suit precisely. (A doubleton headed by an honour, such as Kx, is led with the honour itself; AK doubleton is led king-then-ace.)",
+  why:"<strong>Top of a doubleton</strong> is the standing rule whenever we lead a two-card suit with no honour — lead the 7 here, then follow with the 3 on the next round, so partner can count the suit precisely. (A doubleton headed by an honour, such as Kx, is led with the honour itself; AK doubleton is led ace-then-king.)",
   ref:"12.2"
 },
 {
