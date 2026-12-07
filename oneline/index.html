@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneLine - declarer play practice</title>
+<style>
+:root{--bg:#101a22;--felt:#17313a;--ink:#e8eef0;--mute:#8fa5ad;--card:#fbfbf8;--red:#b3261e;--blk:#1b1b1b;--acc:#e0a526;--line:#2b4650}
+@media (prefers-color-scheme:light){:root{--bg:#eef2f3;--felt:#1d4a52;--ink:#14212b;--mute:#4b626b;--line:#b9c8cc}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+h1{font:700 28px Georgia,serif;margin:0}
+.sub{color:var(--mute);margin:2px 0 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+button,select{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:40px}
+button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.primary{background:var(--acc);color:#1b1b1b;border-color:var(--acc);font-weight:600}
+.info{border-left:3px solid var(--acc);padding:2px 10px;margin:10px 0}
+.table{background:var(--felt);border-radius:10px;padding:12px;display:grid;gap:10px;grid-template-columns:56px 1fr 56px;grid-template-areas:". n ." "w t e" ". s .";color:#e8eef0}
+.seat{font-size:12px;color:#b8cdd2;text-align:center}
+#n{grid-area:n}#s{grid-area:s}#w{grid-area:w}#e{grid-area:e}#t{grid-area:t}
+.hand{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.card{width:42px;height:58px;border-radius:5px;background:var(--card);border:1px solid #cfd6d4;font:700 17px Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:0;color:var(--blk)}
+.card.r{color:var(--red)}
+button.card.ok{border:2px solid var(--acc);cursor:pointer}
+button.card:not(.ok){opacity:.55}
+.back{width:34px;height:46px;border-radius:4px;background:repeating-linear-gradient(45deg,#2c5a66,#2c5a66 4px,#244b55 4px,#244b55 8px);border:1px solid #3d7685}
+.stack{display:flex;flex-direction:column;align-items:center;gap:2px}
+.stack .back{margin-top:-34px}.stack .back:first-child{margin-top:0}
+.trick{display:grid;grid-template-columns:repeat(3,auto);grid-template-areas:". tn ." "tw . te" ". ts .";gap:4px;justify-content:center;min-height:150px;align-content:center}
+.status{margin:12px 0;font-weight:600;min-height:24px}
+.log,.sol{color:var(--mute);font-size:14px}
+.sol{background:var(--felt);color:#e8eef0;border-radius:8px;padding:10px 12px;margin:10px 0}
+.sol p{margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>OneLine</h1>
+<p class="sub">Declarer play practice. One line of play wins; every other line loses.</p>
+<div class="row">
+  <select id="deal" aria-label="Select deal"></select>
+  <button id="prev">Previous deal</button><button id="next">Next deal</button>
+</div>
+<div class="info" id="info"></div>
+<div class="table">
+  <div id="n"><div class="seat">North (dummy)</div><div class="hand" id="hn"></div></div>
+  <div id="w"><div class="seat">West</div><div class="stack" id="hw"></div></div>
+  <div id="t"><div class="trick" id="trick"></div></div>
+  <div id="e"><div class="seat">East</div><div class="stack" id="he"></div></div>
+  <div id="s"><div class="hand" id="hs"></div><div class="seat">South (you)</div></div>
+</div>
+<div class="status" id="status" role="status"></div>
+<div class="row">
+  <button id="undo">Undo</button><button id="redeal">Redeal</button><button id="show">Show solution</button>
+</div>
+<div class="sol" id="sol" hidden>
+  <p id="soltext"></p>
+  <div class="row"><button id="sp">Back</button><button id="sn">Next</button></div>
+</div>
+<div class="log" id="log"></div>
+</main>
+<script src="engine.js"></script>
+<script src="boards.js"></script>
+<script>
+const SYM={S:"\u2660",H:"\u2665",D:"\u2666",C:"\u2663"}, SEAT={N:"North",S:"South",W:"West",E:"East"};
+const $=id=>document.getElementById(id);
+const label=c=>(c[1]==="T"?"10":c[1])+SYM[c[0]];
+let bi=0,G,st,snaps,log,solIdx;
+
+function cardEl(c,ok){
+  const el=document.createElement(ok!==undefined?"button":"div");
+  el.className="card"+("HD".includes(c[0])?" r":"")+(ok?" ok":"");
+  el.innerHTML="<span>"+(c[1]==="T"?"10":c[1])+"</span><span>"+SYM[c[0]]+"</span>";
+  el.setAttribute("aria-label",label(c));
+  return el;
+}
+function load(i){
+  bi=i;const b=BOARDS[bi];G=Engine.create(b);
+  $("deal").value=bi;
+  $("info").textContent=b.contract+", you are South. Need "+b.need+" of "+G.total+" tricks. West led "+label(b.lead)+"."+(b.clue?" "+b.clue:"");
+  reset();
+}
+function reset(){st=G.start();snaps=[];log=[];solIdx=0;$("sol").hidden=true;render();}
+function sorted(h){return h.slice().sort((a,b)=>a[0]===b[0]?Engine.rank(b)-Engine.rank(a):"SHDC".indexOf(a[0])-"SHDC".indexOf(b[0]));}
+function render(){
+  const done=G.done(st),opts=done?[]:G.options(st).map(o=>o.card);
+  for(const s of ["N","S"]){
+    const box=$("h"+s.toLowerCase());box.innerHTML="";
+    for(const c of sorted(G.hand(s,st,0))){
+      const ok=st.seat===s&&opts.includes(c),el=cardEl(c,ok);
+      el.disabled=!ok;if(ok)el.onclick=()=>play(c);box.appendChild(el);
+    }
+  }
+  for(const s of ["W","E"]){
+    const box=$("h"+s.toLowerCase());box.innerHTML="";
+    const n=G.hand(s,st,st.lay[0]).length;
+    for(let i=0;i<n;i++){const d=document.createElement("div");d.className="back";box.appendChild(d);}
+  }
+  const tr=$("trick");tr.innerHTML="";
+  for(const t of st.trick){const el=cardEl(t.card);el.style.gridArea="t"+t.seat.toLowerCase();tr.appendChild(el);}
+  const b=BOARDS[bi];
+  if(done){
+    $("status").textContent=st.ns>=b.need?"Contract made with "+st.ns+" tricks.":"Contract defeated. You took "+st.ns+" of the "+b.need+" tricks you needed.";
+  }else $("status").textContent="Play a card from "+SEAT[st.seat]+(st.seat==="N"?" (dummy)":"")+".";
+  $("log").innerHTML=log.map((l,i)=>"Trick "+(i+1)+": "+l.cards.map(t=>t.seat+" "+label(t.card)).join(", ")+". Won by "+SEAT[l.winner]+".").join("<br>");
+  $("undo").disabled=!snaps.length;$("prev").disabled=bi===0;$("next").disabled=bi===BOARDS.length-1;
+  const sol=b.solution;$("soltext").textContent="Step "+(solIdx+1)+" of "+sol.length+". "+sol[solIdx];
+  $("sp").disabled=solIdx===0;$("sn").disabled=solIdx===sol.length-1;
+}
+function adv(o){const p=st.last;st=G.step(st,o);if(st.last&&st.last!==p)log.push(st.last);}
+function play(c){
+  snaps.push({st,log:log.slice()});
+  adv(G.options(st).find(o=>o.card===c));
+  while(!G.done(st)&&(st.seat==="W"||st.seat==="E"))adv(G.defend(st));
+  render();
+}
+$("undo").onclick=()=>{const s=snaps.pop();if(s){st=s.st;log=s.log;render();}};
+$("redeal").onclick=reset;
+$("show").onclick=()=>{$("sol").hidden=!$("sol").hidden;};
+$("sp").onclick=()=>{solIdx--;render();};$("sn").onclick=()=>{solIdx++;render();};
+$("prev").onclick=()=>load(bi-1);$("next").onclick=()=>load(bi+1);
+$("deal").onchange=e=>load(+e.target.value);
+BOARDS.forEach((b,i)=>{const o=document.createElement("option");o.value=i;o.textContent="Level "+b.level+": "+b.id+" "+b.topic;$("deal").appendChild(o);});
+load(0);
+</script>
+</body>
+</html>
