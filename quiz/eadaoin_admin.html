@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Eadaoin's bridge progress</title>
+<style>
+  body{ font-family: system-ui, sans-serif; margin: 2rem; color:#222; max-width:720px; }
+  h1{ font-size: 1.3rem; }
+  table{ border-collapse: collapse; width: 100%; margin-bottom: 1.4rem; }
+  th, td{ text-align: left; padding: .35rem .7rem; border-bottom: 1px solid #ddd; }
+  th{ font-size: .85rem; color:#555; }
+  tr.low td{ color:#b00; }
+  tr.mastered td{ color:#1b7f3b; }
+  .summary{ color:#555; font-size:.9rem; margin: .3rem 0 .8rem; }
+  .err{ color:#b00; }
+  .countdown{ background:#eaf0fb;border:1px solid #c9d6ec;border-radius:9px;padding:10px 14px;
+        margin-bottom:16px;font-size:.92rem;color:#1f3864; }
+  .countdown b{ font-size:1.15rem; }
+</style>
+</head>
+<body>
+<h1>Eadaoin's bridge learning progress</h1>
+<p class="summary">Reads directly from Firebase. One row per module (not linked from her learning page, not linked from the squad site). Refresh to update.</p>
+
+<div id="countdown" class="countdown"></div>
+<div id="out">Loading&hellip;</div>
+
+<script>
+const FIREBASE_API = "https://gdoyle2-bridge-counters-default-rtdb.europe-west1.firebasedatabase.app";
+const MASTERY_PCT = 75;
+/* Keep this list and MASTERY_PCT in sync with quiz/eadaoin.html's MODULES array. */
+const MODULES = [
+  { id:1, name:"1. The no-trump system", total:73 },
+  { id:2, name:"2. Opening bids & responses", total:66 },
+  { id:3, name:"3. Further constructive bidding", total:61 },
+  { id:4, name:"4. Strong & weak openings", total:42 },
+  { id:5, name:"5. Slam bidding", total:26 },
+  { id:6, name:"6. Competitive bidding", total:110 },
+  { id:7, name:"7. Carding methods", total:22 },
+];
+/* Edit this to the real Peggy Bayer date once it's confirmed -- keep in sync with eadaoin.html */
+const EVENT_DATE = new Date(2027, 0, 6);
+const EVENT_NAME = "Peggy Bayer";
+
+(function(){
+  const el = document.getElementById("countdown");
+  const days = Math.ceil((EVENT_DATE - new Date()) / 86400000);
+  el.innerHTML = days > 0
+    ? `<b>${days} day${days===1?"":"s"}</b> until ${EVENT_NAME}`
+    : `${EVENT_NAME} week is here!`;
+})();
+
+function pct(correct, answered){ return answered ? Math.round(correct / answered * 100) : 0; }
+
+async function loadModule(m){
+  const quizKey = "eadaoin-progress-v1-m" + m.id;
+  const res = await fetch(FIREBASE_API + "/devices/" + quizKey + ".json");
+  const data = res.ok ? await res.json() : null;
+  if (!data) return { answered: 0, correct: 0, updated: null };
+  // There's only one real device (Eadaoin's), but take the most recently
+  // updated entry just in case she's ever used more than one browser/phone.
+  const rows = Object.values(data).filter(d => typeof d.answered === "number");
+  if (!rows.length) return { answered: 0, correct: 0, updated: null };
+  rows.sort((a, b) => (b.updated||0) - (a.updated||0));
+  // Combine in case she's practiced from more than one device.
+  const answered = rows.reduce((s, r) => s + (r.answered||0), 0);
+  const correct = rows.reduce((s, r) => s + (r.correct||0), 0);
+  const updated = Math.max(...rows.map(r => r.updated||0));
+  return { answered, correct, updated, deviceCount: rows.length };
+}
+
+function row(m, d){
+  const p = pct(d.correct, d.answered);
+  const mastered = d.answered >= Math.min(m.total, 15) && p >= MASTERY_PCT;
+  const cls = d.answered === 0 ? "" : (mastered ? "mastered" : (p < 50 ? "low" : ""));
+  return `<tr class="${cls}">
+    <td>${m.name}</td>
+    <td>${m.total}</td>
+    <td>${d.answered}</td>
+    <td>${d.correct}</td>
+    <td>${d.answered ? p + "%" : "\u2014"}</td>
+    <td>${mastered ? "Mastered" : (d.answered ? "In progress" : "Not started")}</td>
+    <td>${d.updated ? new Date(d.updated).toLocaleString() : "\u2014"}</td>
+  </tr>`;
+}
+
+(async function main(){
+  const out = document.getElementById("out");
+  try {
+    const results = await Promise.all(MODULES.map(loadModule));
+    const totalAnswered = results.reduce((s, r) => s + r.answered, 0);
+    const totalCorrect = results.reduce((s, r) => s + r.correct, 0);
+    const modulesStarted = results.filter(r => r.answered > 0).length;
+    const modulesMastered = results.filter((r, i) => r.answered >= Math.min(MODULES[i].total, 15) && pct(r.correct, r.answered) >= MASTERY_PCT).length;
+    out.innerHTML = `
+      <p class="summary">
+        ${totalAnswered} question${totalAnswered===1?"":"s"} answered in total
+        &nbsp;&bull;&nbsp; overall accuracy ${pct(totalCorrect, totalAnswered)}% (${totalCorrect}/${totalAnswered})
+        &nbsp;&bull;&nbsp; ${modulesStarted} of ${MODULES.length} modules started
+        &nbsp;&bull;&nbsp; ${modulesMastered} of ${MODULES.length} modules mastered (${MASTERY_PCT}%+ accuracy)
+      </p>
+      <table>
+        <thead><tr><th>Module</th><th>Bank size</th><th>Answered</th><th>Correct</th><th>Accuracy</th><th>Status</th><th>Last practiced</th></tr></thead>
+        <tbody>${results.map((d, i) => row(MODULES[i], d)).join("")}</tbody>
+      </table>`;
+  } catch (e) {
+    out.innerHTML = '<p class="err">Could not load data: ' + e.message + "</p>";
+  }
+})();
+</script>
+</body>
+</html>
