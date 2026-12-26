@@ -206,8 +206,8 @@ const MODULES = [
 ];
 const MASTERY_PCT = 75;          // cumulative accuracy counted as "mastered"
 const PRACTICE_LEN = 15;         // default questions per practice session
-/* Edit this to the real Peggy Bayer date once it's confirmed -- format Y,M-1,D */
-const EVENT_DATE = new Date(2027, 1, 6);
+/* Junior Camrose & Peggy Bayer Trophies, CityNorth Hotel, Gormanstown -- confirmed via CBAI calendar (cbai.ie/cbai-events), 19-21 Feb 2027 */
+const EVENT_DATE = new Date(2027, 1, 19);
 const EVENT_NAME = "Peggy Bayer";
 
 /* ===================== QUESTIONS (copied verbatim from u16quiz.html) ===================== */
@@ -676,8 +676,7 @@ function shuffle(arr){
   if(days > 0){
     const weeks = Math.floor(days/7), rem = days%7;
     el.innerHTML = `<b>${days} day${days===1?"":"s"}</b> until ${EVENT_NAME} ` +
-      `(about ${weeks} week${weeks===1?"":"s"}${rem?` and ${rem} day${rem===1?"":"s"}`:""})` +
-      ` &mdash; edit EVENT_DATE in this page once the real date is confirmed.`;
+      `(about ${weeks} week${weeks===1?"":"s"}${rem?` and ${rem} day${rem===1?"":"s"}`:""})`;
   } else {
     el.innerHTML = `${EVENT_NAME} week is here \u2014 good luck!`;
   }
